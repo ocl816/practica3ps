@@ -80,7 +80,7 @@ public class HotelDAO implements IHotelDAO {
      * @see IHotelDAO#buscaHotel(String)
      */
     public Hotel buscaHotel(String nombre) {
-        Query q = em.createQuery("SELECT h FROM Hoteles h WHERE h.nombre = :nombre");
+        Query q = em.createQuery("SELECT h FROM Hotel h WHERE h.nombre = :nombre");
         q.setParameter("nombre", nombre);
         
         try {
@@ -95,7 +95,7 @@ public class HotelDAO implements IHotelDAO {
      */
     @SuppressWarnings("unchecked")
     public List<Hotel> buscaHoteles() {
-        Query q = em.createQuery("SELECT h FROM Hoteles h");
+        Query q = em.createQuery("SELECT h FROM Hotel h");
         return q.getResultList();
     }
 

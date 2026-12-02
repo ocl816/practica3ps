@@ -49,13 +49,13 @@ public class GestionReservasUsuarioIT {
         ec = EJBContainer.createEJBContainer(properties);
  
         sut = (IGestionReservasUsuario) ec.getContext().lookup(
-                "java:global/uc_hoteles_business-1.0-SNAPSHOT/GestionReservasUsuario!"
+                "java:global/ejb-app/uc_hoteles_business-1_0-SNAPSHOT/GestionReservasUsuario!"
                 + "es.unican.ps.uc_hoteles.common.business.IGestionReservasUsuario");
         hotelDAO = (IHotelDAO) ec.getContext().lookup(
-                "java:global/uc_hoteles_dao-1.0-SNAPSHOT/HotelDAO!"
+                "java:global/ejb-app/uc_hoteles_dao-1_0-SNAPSHOT/HotelDAO!"
                 + "es.unican.ps.uc_hoteles.common.dao.IHotelDAO");
         reservasDAO = (IReservasDAO) ec.getContext().lookup(
-                "java:global/uc_hoteles_dao-1.0-SNAPSHOT/ReservasDAO!"
+                "java:global/ejb-app/uc_hoteles_dao-1_0-SNAPSHOT/ReservasDAO!"
                 + "es.unican.ps.uc_hoteles.common.dao.IReservasDAO");
     }
  

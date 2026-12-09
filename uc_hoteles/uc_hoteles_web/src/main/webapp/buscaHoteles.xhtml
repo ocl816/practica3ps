@@ -1,12 +1,12 @@
-<?xml version="1.0" encoding="ISO-8859-1" ?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
     "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml"
       xmlns:h="http://xmlns.jcp.org/jsf/html"
-      xmlns:f="http://xmlns.jcp.org/jsf/core"> <!--Para poder mostrar un menu de fechas-->
+      xmlns:f="http://xmlns.jcp.org/jsf/core">
 
 <h:head>
-    <meta http-equiv="Content-Type" content="text/html; charset=ISO-8859-1" />
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
     <title>Busqueda de Hoteles</title>
 </h:head>
 
@@ -40,7 +40,8 @@
             <h:inputText id="fechaEntrada"
                          value="#{reservaBean.fechaEntrada}"
                          required="true"
-                         requiredMessage="Debes introducir la fecha de entrada">
+                         requiredMessage="Debes introducir la fecha de entrada"
+                         converterMessage="Formato de fecha inválido (usa dd-MM-yyyy)">
                 <f:convertDateTime pattern="dd-MM-yyyy" />
             </h:inputText>
             <h:message for="fechaEntrada" style="color:red" />
@@ -49,7 +50,8 @@
             <h:inputText id="fechaSalida"
                          value="#{reservaBean.fechaSalida}"
                          required="true"
-                         requiredMessage="Debes introducir la fecha de salida">
+                         requiredMessage="Debes introducir la fecha de salida"
+                         converterMessage="Formato de fecha inválido (usa dd-MM-yyyy)">
                 <f:convertDateTime pattern="dd-MM-yyyy" />
             </h:inputText>
             <h:message for="fechaSalida" style="color:red" />

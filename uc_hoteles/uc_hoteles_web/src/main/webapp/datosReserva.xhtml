@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+    "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core">
+
+<h:head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <title>Datos de la Reserva</title>
+</h:head>
+
+<h:body>
+    <h1>Datos de la Reserva</h1>
+
+    <h:panelGrid columns="2">
+        <h:outputLabel value="Hotel: " />
+        <h:outputText value="#{reservaBean.hotelSeleccionado.nombre}" />
+
+        <h:outputLabel value="Fecha de entrada: " />
+        <h:outputText value="#{reservaBean.fechaEntrada}">
+            <f:convertDateTime pattern="dd/MM/yyyy" />
+        </h:outputText>
+
+        <h:outputLabel value="Fecha de salida: " />
+        <h:outputText value="#{reservaBean.fechaSalida}">
+            <f:convertDateTime pattern="dd/MM/yyyy" />
+        </h:outputText>
+
+        <h:outputLabel value="Importe total: " />
+        <h:outputText value="#{reservaBean.importe}">
+            <f:convertNumber minFractionDigits="2" />
+        </h:outputText>
+    </h:panelGrid>
+
+    <h:form id="datosForm">
+        <h:messages globalOnly="true" style="color:red" />
+
+        <h3>Datos del cliente</h3>
+        <h:panelGrid columns="3">
+            <h:outputLabel value="DNI: " />
+            <h:inputText id="dni"
+                         value="#{reservaBean.datosCliente.dni}"
+                         required="true"
+                         requiredMessage="Debes introducir el DNI" />
+            <h:message for="dni" style="color:red" />
+
+            <h:outputLabel value="Nombre: " />
+            <h:inputText id="nombre"
+                         value="#{reservaBean.datosCliente.nombre}"
+                         required="true"
+                         requiredMessage="Debes introducir el nombre" />
+            <h:message for="nombre" style="color:red" />
+
+            <h:outputLabel value="Primer apellido: " />
+            <h:inputText id="primerApellido"
+                         value="#{reservaBean.datosCliente.primerApellido}"
+                         required="true"
+                         requiredMessage="Debes introducir el primer apellido" />
+            <h:message for="primerApellido" style="color:red" />
+
+            <h:outputLabel value="Segundo apellido: " />
+            <h:inputText id="segundoApellido"
+                         value="#{reservaBean.datosCliente.segundoApellido}" />
+            <h:message for="segundoApellido" style="color:red" />
+
+            <h:outputLabel value="Email: " />
+            <h:inputText id="email"
+                         value="#{reservaBean.datosCliente.email}"
+                         required="true"
+                         requiredMessage="Debes introducir el email" />
+            <h:message for="email" style="color:red" />
+        </h:panelGrid>
+
+        <h3>Datos de pago</h3>
+        <h:panelGrid columns="3">
+            <h:outputLabel value="Tipo de tarjeta: " />
+            <h:selectOneMenu id="tipoTarjeta"
+                             value="#{reservaBean.datosPago.tipoTarjeta}"
+                             required="true"
+                             requiredMessage="Debes seleccionar el tipo de tarjeta">
+                <f:selectItem itemLabel="Visa" itemValue="VISA" />
+                <f:selectItem itemLabel="Mastercard" itemValue="MASTERCARD" />
+                <f:selectItem itemLabel="American Express" itemValue="AMERICAN_EXPRESS" />
+            </h:selectOneMenu>
+            <h:message for="tipoTarjeta" style="color:red" />
+
+            <h:outputLabel value="Número de tarjeta: " />
+            <h:inputText id="numTarjeta"
+                         value="#{reservaBean.datosPago.numTarjeta}"
+                         required="true"
+                         requiredMessage="Debes introducir el número de tarjeta" />
+            <h:message for="numTarjeta" style="color:red" />
+
+            <h:outputLabel value="CVC: " />
+            <h:inputText id="cvc"
+                         value="#{reservaBean.datosPago.cvc}"
+                         required="true"
+                         requiredMessage="Debes introducir el CVC"
+                         converterMessage="El CVC debe ser un número"
+                         validatorMessage="El CVC debe estar entre 100 y 999">
+                <f:validateLongRange minimum="100" maximum="999" />
+            </h:inputText>
+            <h:message for="cvc" style="color:red" />
+
+            <h:outputLabel value="Mes de caducidad (1-12): " />
+            <h:inputText id="mesCaducidad"
+                         value="#{reservaBean.datosPago.mesCaducidad}"
+                         required="true"
+                         requiredMessage="Debes introducir el mes de caducidad"
+                         converterMessage="El mes debe ser un número"
+                         validatorMessage="El mes debe estar entre 1 y 12">
+                <f:validateLongRange minimum="1" maximum="12" />
+            </h:inputText>
+            <h:message for="mesCaducidad" style="color:red" />
+
+            <h:outputLabel value="Año de caducidad: " />
+            <h:inputText id="anhoCaducidad"
+                         value="#{reservaBean.datosPago.anhoCaducidad}"
+                         required="true"
+                         requiredMessage="Debes introducir el año de caducidad"
+                         converterMessage="El año debe ser un número"
+                         validatorMessage="El año debe estar entre 2026 y 2050">
+                <f:validateLongRange minimum="2026" />
+            </h:inputText>
+            <h:message for="anhoCaducidad" style="color:red" />
+        </h:panelGrid>
+
+        <h:commandButton value="Confirmar reserva" action="#{reservaBean.confirmarReserva}" />
+        <h:commandButton value="Cancelar" action="#{reservaBean.cancelarReserva}" immediate="true" />
+    </h:form>
+</h:body>
+</html>

@@ -10,8 +10,12 @@ import java.util.List;
 import es.unican.ps.uc_hoteles.common.business.IGestionHoteles;
 import es.unican.ps.uc_hoteles.common.business.IGestionReservasUsuario;
 import es.unican.ps.uc_hoteles.common.domain.Categoria;
+import es.unican.ps.uc_hoteles.common.domain.DatosCliente;
+import es.unican.ps.uc_hoteles.common.domain.DatosPago;
 import es.unican.ps.uc_hoteles.common.domain.Habitacion;
 import es.unican.ps.uc_hoteles.common.domain.Hotel;
+import es.unican.ps.uc_hoteles.common.domain.LineaReserva;
+import es.unican.ps.uc_hoteles.common.domain.Reserva;
 import jakarta.ejb.EJB;
 import jakarta.enterprise.context.SessionScoped;
 import jakarta.faces.application.FacesMessage;
@@ -30,12 +34,18 @@ public class ReservaBean implements Serializable {
     @EJB
     private IGestionHoteles gestionHoteles;
 
+    private Hotel hotelSeleccionado;
     private String localidad;
     private Categoria categoria;
     private Date fechaEntrada;
     private Date fechaSalida;
     private List<Hotel> hoteles = new ArrayList<>();
     private List<Habitacion> habitacionesDisponibles = new ArrayList<>();
+    private List<LineaReserva> lineas = new ArrayList<>();
+    private DatosCliente datosCliente = new DatosCliente();
+    private DatosPago datosPago = new DatosPago();
+    private double importe;
+    private int idReservaConfirmada;
 
     /*
      * Obtiene los hoteles en funcion de la localidad y la categoria
@@ -71,13 +81,80 @@ public class ReservaBean implements Serializable {
             return null;
         }
 
+        hotelSeleccionado = hotel;
         habitacionesDisponibles = gestionReservas.iniciarReserva(hotel, entrada, salida);
-        FacesContext.getCurrentInstance().addMessage(null,
-                new FacesMessage(FacesMessage.SEVERITY_INFO,
-                        "Reserva iniciada en " + hotel.getNombre()
-                                + " (" + habitacionesDisponibles.size() + " tipos de habitación disponibles).",
-                        null));
-        return null;
+
+        if (habitacionesDisponibles == null || habitacionesDisponibles.isEmpty()) {
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_WARN,
+                            "No hay habitaciones disponibles en " + hotel.getNombre() + " para esas fechas.", null));
+            return null;
+        }
+
+        lineas.clear();
+        for (Habitacion h : habitacionesDisponibles) {
+            lineas.add(new LineaReserva(0, h));
+        }
+
+        return "seleccionHabitacion.xhtml?faces-redirect=true";
+    }
+
+    public String pideDatosCliente() {
+        boolean alguna = false;
+
+        // 1. Validamos todas las líneas antes de tocar el EJB
+        for (LineaReserva l : lineas) {
+            if (l.getNumHabitaciones() > l.getHabitacion().getDisponibles()) {
+                FacesContext.getCurrentInstance().addMessage(null,
+                        new FacesMessage(FacesMessage.SEVERITY_ERROR,
+                                "No hay suficientes habitaciones disponibles de tipo " + l.getHabitacion().getTipo(),
+                                null));
+                return null;
+            }
+            if (l.getNumHabitaciones() > 0) {
+                alguna = true;
+            }
+        }
+
+        if (!alguna) {
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_WARN,
+                            "Debes seleccionar al menos una habitación.", null));
+            return null;
+        }
+
+        // 2. Si todo es válido, las añadimos a la reserva en el EJB
+        importe = 0.0;
+        for (LineaReserva l : lineas) {
+            if (l.getNumHabitaciones() > 0) {
+                importe = gestionReservas.anhadirHabitacion(l.getHabitacion(), l.getNumHabitaciones());
+            }
+        }
+
+        return "datosReserva.xhtml?faces-redirect=true";
+    }
+
+    public String confirmarReserva() {
+        idReservaConfirmada = gestionReservas.confirmarReserva(datosCliente, datosPago);
+        if (idReservaConfirmada == -2) {
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR,
+                            "El tiempo de reserva (10 minutos) ha expirado.", null));
+            return null;
+        }
+        if (idReservaConfirmada < 0) {
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR,
+                            "No se ha podido confirmar la reserva.", null));
+            return null;
+        }
+
+        return "confirmacionReserva.xhtml?faces-redirect=true";
+    }
+
+    public String cancelarReserva() {
+        FacesContext.getCurrentInstance().getExternalContext().invalidateSession();
+        return "buscaHoteles.xhtml?faces-redirect=true";
     }
 
     private LocalDate toLocalDate(Date date) {
@@ -85,6 +162,14 @@ public class ReservaBean implements Serializable {
             return null;
         }
         return date.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+    }
+
+    public Hotel getHotelSeleccionado() {
+        return hotelSeleccionado;
+    }
+
+    public void setHotelSeleccionado(Hotel hotelSeleccionado) {
+        this.hotelSeleccionado = hotelSeleccionado;
     }
 
     public String getLocalidad() {
@@ -133,5 +218,45 @@ public class ReservaBean implements Serializable {
 
     public void setHabitacionesDisponibles(List<Habitacion> habitacionesDisponibles) {
         this.habitacionesDisponibles = habitacionesDisponibles;
+    }
+
+    public List<LineaReserva> getLineas() {
+        return lineas;
+    }
+
+    public void setLineas(List<LineaReserva> lineas) {
+        this.lineas = lineas;
+    }
+
+    public DatosCliente getDatosCliente() {
+        return datosCliente;
+    }
+
+    public void setDatosCliente(DatosCliente datosCliente) {
+        this.datosCliente = datosCliente;
+    }
+
+    public DatosPago getDatosPago() {
+        return datosPago;
+    }
+
+    public void setDatosPago(DatosPago datosPago) {
+        this.datosPago = datosPago;
+    }
+
+    public double getImporte() {
+        return importe;
+    }
+
+    public void setImporte(double importe) {
+        this.importe = importe;
+    }
+
+    public int getIdReservaConfirmada() {
+        return idReservaConfirmada;
+    }
+
+    public void setIdReservaConfirmada(int idReservaConfirmada) {
+        this.idReservaConfirmada = idReservaConfirmada;
     }
 }

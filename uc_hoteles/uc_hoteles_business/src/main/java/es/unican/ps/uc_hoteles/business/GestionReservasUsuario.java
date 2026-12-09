@@ -112,7 +112,9 @@ public class GestionReservasUsuario implements IGestionReservasUsuario {
 
             int libres = hab.getDisponibles() - ocupadas;
             if (libres > 0) {
-                disponibilidadHotel.add(new Habitacion(hab.getPrecioPorNoche(), libres, hab.getTipo()));
+                Habitacion habDisp = new Habitacion(hab.getPrecioPorNoche(), libres, hab.getTipo());
+                habDisp.setId(hab.getId());
+                disponibilidadHotel.add(habDisp);
             }
         }
 
@@ -139,7 +141,19 @@ public class GestionReservasUsuario implements IGestionReservasUsuario {
             }
         }
 
-        LineaReserva linea = new LineaReserva(cantidad, hab);
+        // Busca la habitacion real del hotel (la que esta en BD)
+        // en lugar de usar la copia temporal de disponibilidad que devuelve iniciarReserva
+        Habitacion habPersistida = hab;
+        if (reservaEnCurso.getHotel().getHabitaciones() != null) {
+            for (Habitacion h : reservaEnCurso.getHotel().getHabitaciones()) {
+                if (h.getTipo() == hab.getTipo()) {
+                    habPersistida = h;
+                    break;
+                }
+            }
+        }
+
+        LineaReserva linea = new LineaReserva(cantidad, habPersistida);
         this.reservaEnCurso.getLineas().add(linea);
         
         // Inicia el bloqueo temporal

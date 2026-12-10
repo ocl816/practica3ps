@@ -1,5 +1,6 @@
 package es.unican.ps.uc_hoteles.web;
 
+import java.io.Serializable;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
@@ -23,7 +24,9 @@ import jakarta.inject.Named;
 
 @Named
 @SessionScoped
-public class ReservaBean {
+public class ReservaBean implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     @EJB
     private IGestionReservasUsuario gestionReservas;

@@ -7,7 +7,6 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
-import es.unican.ps.uc_hoteles.common.business.IGestionHoteles;
 import es.unican.ps.uc_hoteles.common.business.IGestionReservasUsuario;
 import es.unican.ps.uc_hoteles.common.domain.Categoria;
 import es.unican.ps.uc_hoteles.common.domain.DatosCliente;
@@ -21,6 +20,8 @@ import jakarta.enterprise.context.SessionScoped;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
 import jakarta.inject.Named;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
 
 @Named
 @SessionScoped
@@ -30,9 +31,6 @@ public class ReservaBean implements Serializable {
 
     @EJB
     private IGestionReservasUsuario gestionReservas;
-
-    @EJB
-    private IGestionHoteles gestionHoteles;
 
     private Hotel hotelSeleccionado;
     private String localidad;
@@ -99,10 +97,13 @@ public class ReservaBean implements Serializable {
         return "seleccionHabitacion.xhtml?faces-redirect=true";
     }
 
+    /*
+     * Pide los datos del cliente para efectuar la reserva
+     */
     public String pideDatosCliente() {
         boolean alguna = false;
 
-        // 1. Validamos todas las líneas antes de tocar el EJB
+        // Compueba que hayan habitaciones disponibles
         for (LineaReserva l : lineas) {
             if (l.getNumHabitaciones() > l.getHabitacion().getDisponibles()) {
                 FacesContext.getCurrentInstance().addMessage(null,
@@ -116,6 +117,7 @@ public class ReservaBean implements Serializable {
             }
         }
 
+        //Avisa si no se ha seleccionado ninguna habitacion
         if (!alguna) {
             FacesContext.getCurrentInstance().addMessage(null,
                     new FacesMessage(FacesMessage.SEVERITY_WARN,
@@ -123,7 +125,7 @@ public class ReservaBean implements Serializable {
             return null;
         }
 
-        // 2. Si todo es válido, las añadimos a la reserva en el EJB
+        // Añadimos la reserva
         importe = 0.0;
         for (LineaReserva l : lineas) {
             if (l.getNumHabitaciones() > 0) {
@@ -134,6 +136,9 @@ public class ReservaBean implements Serializable {
         return "datosReserva.xhtml?faces-redirect=true";
     }
 
+    /*
+     * Confirma la reserva
+     */
     public String confirmarReserva() {
         idReservaConfirmada = gestionReservas.confirmarReserva(datosCliente, datosPago);
         if (idReservaConfirmada == -2) {
@@ -152,9 +157,27 @@ public class ReservaBean implements Serializable {
         return "confirmacionReserva.xhtml?faces-redirect=true";
     }
 
+    /*
+     * Cancela la reserva
+     */
     public String cancelarReserva() {
         FacesContext.getCurrentInstance().getExternalContext().invalidateSession();
         return "buscaHoteles.xhtml?faces-redirect=true";
+    }
+
+    /*
+     * Cierra la sesion del gerente, y redirige a la pagina principal
+     */
+    public String cerrarSesion() {
+        FacesContext facesContext = FacesContext.getCurrentInstance();
+        HttpServletRequest request = (HttpServletRequest) facesContext.getExternalContext().getRequest();
+        try {
+            request.logout();
+        } catch (ServletException e) {
+            // No habia sesion
+        }
+        facesContext.getExternalContext().invalidateSession();
+        return "/buscaHoteles.xhtml?faces-redirect=true";
     }
 
     private LocalDate toLocalDate(Date date) {

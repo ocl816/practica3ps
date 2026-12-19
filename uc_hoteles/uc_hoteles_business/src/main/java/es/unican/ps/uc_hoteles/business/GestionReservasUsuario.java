@@ -14,10 +14,12 @@ import es.unican.ps.uc_hoteles.common.domain.Habitacion;
 import es.unican.ps.uc_hoteles.common.domain.Hotel;
 import es.unican.ps.uc_hoteles.common.domain.LineaReserva;
 import es.unican.ps.uc_hoteles.common.domain.Reserva;
+import jakarta.annotation.security.PermitAll;
 import jakarta.ejb.EJB;
 import jakarta.ejb.Stateful;
 
-@Stateful 
+@Stateful
+@PermitAll
 public class GestionReservasUsuario implements IGestionReservasUsuario {
 
     @EJB 

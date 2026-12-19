@@ -7,10 +7,14 @@ import es.unican.ps.uc_hoteles.common.dao.IHotelDAO;
 import es.unican.ps.uc_hoteles.common.domain.Habitacion;
 import es.unican.ps.uc_hoteles.common.domain.Hotel;
 import es.unican.ps.uc_hoteles.common.domain.TipoHabitacion;
+import jakarta.annotation.security.DeclareRoles;
+import jakarta.annotation.security.RolesAllowed;
 import jakarta.ejb.EJB;
 import jakarta.ejb.Stateless;
 
-@Stateless 
+@Stateless
+@DeclareRoles("gerente")
+@RolesAllowed("gerente")
 public class GestionHoteles implements IGestionHoteles {
 
     @EJB 

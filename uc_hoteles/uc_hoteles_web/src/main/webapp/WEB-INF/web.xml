@@ -24,7 +24,7 @@
 	<security-constraint>
 		<web-resource-collection>
 			<web-resource-name>Páginas de Gerente</web-resource-name>
-			<url-pattern>/gerente/*</url-pattern>
+			<url-pattern>/panelGerente.xhtml</url-pattern>
 		</web-resource-collection>
 		<auth-constraint>
 			<role-name>gerente</role-name>

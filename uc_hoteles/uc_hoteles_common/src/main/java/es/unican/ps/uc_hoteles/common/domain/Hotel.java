@@ -32,7 +32,7 @@ public class Hotel {
     private String nombre;
 
     @Column(name = "direcc", nullable = false)
-    private String direcicon;
+    private String direccion;
 
     @Column(name = "localid", nullable = false)
     private String localidad;

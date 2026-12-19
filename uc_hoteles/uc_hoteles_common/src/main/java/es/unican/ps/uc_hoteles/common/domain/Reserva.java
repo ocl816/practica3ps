@@ -1,6 +1,7 @@
 package es.unican.ps.uc_hoteles.common.domain;
 
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -43,8 +44,7 @@ public class Reserva {
     @JoinColumn(name = "clien_fk") 
     private DatosCliente datosCliente;
 
-    @Embedded 
-    @Column(name = "dat_pag")
+    @Embedded
     private DatosPago datosPago;
 
     @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER)
@@ -56,9 +56,16 @@ public class Reserva {
      * @return el importe de la reserva
      */
     public double getImporte() {
+        long noches = 1;
+        if (fechaEntrada != null && fechaSalida != null) {
+            noches = ChronoUnit.DAYS.between(fechaEntrada, fechaSalida);
+            if (noches <= 0) {
+                return 0;
+            }
+        }
         double res = 0;
         for (LineaReserva lineaReserva : lineas) {
-            res += lineaReserva.getHabitacion().getPrecioPorNoche() * lineaReserva.getNumHabitaciones();
+            res += lineaReserva.getHabitacion().getPrecioPorNoche() * lineaReserva.getNumHabitaciones() * noches;
         }
         return res;
     }

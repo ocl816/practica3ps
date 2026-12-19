@@ -57,11 +57,10 @@ public class GestionHoteles implements IGestionHoteles {
     @Override
     public boolean eliminarTipoHabitacion(Hotel h, TipoHabitacion tipo) {
         List<Habitacion> habitaciones = h.getHabitaciones();
-        
-        for (Habitacion habitacion : habitaciones) {
-            if (habitacion.getTipo() == tipo) {
-                habitaciones.remove(habitacion);
-            }    
+
+        boolean eliminada = habitaciones.removeIf(habitacion -> habitacion.getTipo() == tipo);
+        if (!eliminada) {
+            return false;
         }
 
         h.setHabitaciones(habitaciones);

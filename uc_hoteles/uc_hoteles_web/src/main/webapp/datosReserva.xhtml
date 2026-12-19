@@ -121,7 +121,7 @@
                          requiredMessage="Debes introducir el año de caducidad"
                          converterMessage="El año debe ser un número"
                          validatorMessage="El año debe estar entre 2026 y 2050">
-                <f:validateLongRange minimum="2026" />
+                <f:validateLongRange minimum="2026" maximum="2050" />
             </h:inputText>
             <h:message for="anhoCaducidad" style="color:red" />
         </h:panelGrid>

@@ -136,7 +136,7 @@ public class CargaDatosIniciales {
                              Categoria categoria, List<Habitacion> habitaciones) {
         Hotel h = new Hotel();
         h.setNombre(nombre);
-        h.setDirecicon(direccion);
+        h.setDireccion(direccion);
         h.setLocalidad(localidad);
         h.setCategoria(categoria);
         h.getHabitaciones().addAll(habitaciones);

@@ -134,13 +134,18 @@ public class GestionReservasUsuario implements IGestionReservasUsuario {
         }
 
         // Comprueba que existen habitaciones suficientes para ese tipo 
+        boolean encontrada = false;
         for (Habitacion disp : disponibilidadHotel) {
             if (disp.getTipo() == hab.getTipo()) {
                 if (cantidad > disp.getDisponibles()) {
                     return -1; // No hay suficientes habitaciones libres de este tipo
                 }
+                encontrada = true;
                 break;
             }
+        }
+        if (!encontrada) {
+            return -1;
         }
 
         // Busca la habitacion real del hotel (la que esta en BD)

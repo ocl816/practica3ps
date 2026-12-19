@@ -14,7 +14,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import es.unican.ps.uc_hoteles.common.domain.Hotel;
@@ -39,8 +38,6 @@ public class HotelDAOTest {
 
     @BeforeEach 
     public void setUp() {
-        MockitoAnnotations.openMocks(this);
-
         hotel = new Hotel();
         hotel.setNombre("Hotel");
 

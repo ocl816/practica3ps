@@ -72,7 +72,7 @@ public class GestionReservasUsuarioIT {
  
         Hotel nuevo = new Hotel();
         nuevo.setNombre(nombre);
-        nuevo.setDirecicon("Calle");
+        nuevo.setDireccion("Calle");
         nuevo.setLocalidad("Santander");
         nuevo.setCategoria(Categoria.FOUR_STARS);
         nuevo.getHabitaciones().add(new Habitacion(100.0, 5, TipoHabitacion.DOBLE));
